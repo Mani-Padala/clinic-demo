@@ -17,7 +17,7 @@ section.band{padding:46px 0;color:#17233d}.band h2{font-size:28px;margin-bottom:
 .box{background:#fff;border-radius:18px;padding:24px;box-shadow:0 8px 24px #14356f1f}.box h3{font-size:21px;margin-bottom:8px}ul{padding-left:20px}small{display:block;margin-top:14px;opacity:.75;text-align:center}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}article{color:#fff;border-radius:18px;padding:26px 20px;transition:.25s;box-shadow:0 8px 20px #0002}article:hover{transform:translateY(-7px)}article h3{margin-bottom:8px}
 footer{background:#14356f;color:#fff;text-align:center;padding:22px;font-size:13px}
-.page{display:none;min-height:70vh}.page.on{display:block;animation:up .6s ease}.page:not(#home) .band{min-height:70vh}
+.page{display:none;min-height:70vh;overflow-x:clip}.page.on{display:block;animation:up .6s ease}.page:not(#home) .band{min-height:70vh}
 nav .home{font-weight:600;font-size:14px;color:#14356f;padding:8px 10px}
 .slide{min-height:max(520px,calc(100svh - 190px));display:flex;align-items:center}.slide .in{width:100%}.hero{background:#6a2c91}
 .slide:not([inert]) h1,.slide:not([inert]) p,.slide:not([inert]) .btn{animation:up .9s both}.slide:not([inert]) p{animation-delay:.2s}.slide:not([inert]) .btn{animation-delay:.4s}.slide:not([inert]) .pic{animation:pop 1s both}
@@ -35,6 +35,8 @@ nav{align-items:center}.dd>button,nav .home{white-space:nowrap}@media(max-width:
 header{background:linear-gradient(100deg,#14356f,#1f5fbf 50%,#0e8f9e);border-image:linear-gradient(90deg,#ffd54a,#e2721b,#c2187a,#ffd54a) 1}.top{background:#0c2148}
 header img{background:#fff;border-radius:12px;padding:3px}.word{background:#fff;border-radius:12px;padding:4px 12px}
 nav .home,.dd>button{color:#fff}nav .home:hover,.dd:hover>button{background:#ffd54a;color:#14356f}#lang{background:#ffffff26;border-color:#fff;color:#fff}
+.page.on{animation:fadein 1s ease both}.page.on.leave{animation:fadeout .35s ease forwards}@keyframes fadein{from{opacity:0}}@keyframes fadeout{to{opacity:0}}
+.dd:hover>div,.dd:focus-within>div,.dd.open>div{animation:fadein .35s ease}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}*{animation:none!important}.track{transition:none}html{scroll-behavior:auto}}
 </style></head><body>
 <div id="bar"></div><div class="top"><div class="wrap"><div><span class="en">Concept demo. Not the official website.</span><span class="te">నమూనా డెమో మాత్రమే. అధికారిక వెబ్‌సైట్ కాదు.</span></div><div><span class="en">Emergency 24/7</span><span class="te">అత్యవసరం 24/7</span><span class="ph">Phone numbers here</span></div></div></div>
@@ -65,7 +67,13 @@ if(x.intersectionRatio>=.15){e.style.transitionDelay=e.dataset.d;e.classList.add
 document.querySelectorAll(".rv").forEach(e=>io.observe(e));
 function onScroll(){const max=document.documentElement.scrollHeight-innerHeight;document.getElementById("bar").style.width=(max>0?scrollY/max*100:0)+"%";const l=home.querySelector(".line"),r=l.getBoundingClientRect();l.querySelector("i").style.height=Math.max(0,Math.min(r.height,innerHeight*.7-r.top))+"px"}
 addEventListener("scroll",onScroll,{passive:true});
-function route(){const el=document.getElementById(location.hash.slice(1))||document.getElementById("home");const pg=el.closest(".page")||el.querySelector(".page")||[...document.querySelectorAll(".page")].find(p=>p.contains(el));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p===pg));requestAnimationFrame(()=>{if(el===pg||el.tagName=="SECTION")scrollTo({top:0,behavior:"instant"});else el.scrollIntoView()})}
+let timer2,first=true;
+function route(){const el=document.getElementById(location.hash.slice(1))||document.getElementById("home");const pg=el.closest(".page")||[...document.querySelectorAll(".page")].find(p=>p.contains(el));const cur=document.querySelector(".page.on");
+const top=()=>el===pg||el.classList.contains("band")?0:el.getBoundingClientRect().top+scrollY-130;
+clearTimeout(timer2);if(cur)cur.classList.remove("leave");
+if(cur===pg){scrollTo({top:top(),behavior:"smooth"});return}
+const swap=()=>{if(cur)cur.classList.remove("on","leave");pg.classList.add("on");scrollTo({top:top(),behavior:"instant"})};
+if(first||!cur){first=false;swap()}else{cur.classList.add("leave");timer2=setTimeout(swap,350)}}
 addEventListener("hashchange",route);route();
 const tr=document.querySelector(".track"),d=document.querySelector(".dots"),n=tr.children.length;let i=0,timer;
 function show(k){i=(k+n)%n;tr.style.transform=`translateX(-${i*100}%)`;[...d.children].forEach((b,j)=>b.classList.toggle("on",j==i));[...tr.children].forEach((s,j)=>s.inert=j!=i);clearInterval(timer);timer=setInterval(()=>show(i+1),4500)}
